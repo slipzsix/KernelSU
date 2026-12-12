@@ -132,6 +132,32 @@ struct ksu_manage_mark_cmd {
 	__u32 result; /* Output: for get operation - mark status or reg_count */
 };
 
+struct ksu_get_version_tag_cmd {
+	char tag[32];
+};
+
+#define KSU_FULL_VERSION_STRING 255
+
+struct ksu_get_full_version_cmd {
+	char version_full[KSU_FULL_VERSION_STRING];
+};
+
+/* FinaSU uses a 64-byte command 29 variant */
+struct ksu_get_full_version_cmd_legacy {
+	char version_full[64];
+};
+
+struct ksu_manager_entry {
+	__u32 uid;
+	__u8 signature_index;
+} __attribute__((packed));
+
+struct ksu_get_managers_cmd {
+	__u16 count; /* Input / Output: number of managers in array */
+	__u16 total_count; /* Output: total number of managers in requested list */
+	struct ksu_manager_entry managers[]; /* Output: array of active managers */
+} __attribute__((packed));
+
 #define KSU_MARK_GET 1
 #define KSU_MARK_MARK 2
 #define KSU_MARK_UNMARK 3
@@ -241,5 +267,11 @@ struct ksu_lookup_symbols_cmd {
 #define KSU_IOCTL_LOOKUP_SYMBOLS		_IOW('K', 22, struct ksu_lookup_symbols_cmd)
 #define KSU_IOCTL_GET_UID_POLICY_SNAPSHOT	_IOWR('K', 24, struct ksu_get_uid_policy_snapshot_cmd)
 #define KSU_IOCTL_GET_UID_POLICY_EVENT_FD	_IOW('K', 25, struct ksu_get_uid_policy_event_fd_cmd)
+#define KSU_IOCTL_GET_VERSION_TAG _IOC(_IOC_READ, 'K', 99, 0)
+/* BakaSU/KazeSU/KernelSU-Next downstream ABI */
+#define KSU_IOCTL_GET_FULL_VERSION _IOC(_IOC_READ, 'K', 100, 0)
+#define KSU_IOCTL_GET_MANAGERS _IOC(_IOC_READ | _IOC_WRITE, 'K', 105, 0)
+/* FinaSU downstream ABI */
+#define KSU_IOCTL_GET_FULL_VERSION_FINASU _IOR('K', 29, struct ksu_get_full_version_cmd_legacy)
 
 #endif
