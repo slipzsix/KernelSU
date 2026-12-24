@@ -13,6 +13,8 @@ jobs:
     needs:
       - build-manager
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v8
@@ -62,6 +64,7 @@ jobs:
         run: ls -R
 
       - name: release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           files: |
